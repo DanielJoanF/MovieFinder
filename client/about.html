@@ -105,13 +105,13 @@
       </button>
     </div>
  <nav>
-      
       <details class="d-group" open>
         <summary>Library</summary>
         <a class="d-item" href="./library.html?tab=riwayat">Riwayat tontonan</a>
         <a href="./library.html?tab=favorit">Favorit</a>
         <a href="./library.html?tab=watch-later">Watch later</a>
       </details>
+      <a class="d-item" href="./about.html">About</a>
       <details class="d-group">
         <summary>Genre</summary>
         <div id="genre-list"></div>
@@ -120,33 +120,9 @@
   </aside>
 
   <script type="module">
-    const searchForm = document.getElementById('search-form');
-    const searchInput = document.getElementById('search-input');
-
-    searchForm?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const q = searchInput?.value.trim() ?? '';
-      window.location.href = q ? `./?q=${encodeURIComponent(q)}` : './';
-    });
-
-    const menuBtn = document.getElementById('menu-btn');
-    const menuClose = document.getElementById('menu-close');
-    const drawer = document.getElementById('drawer');
-    const scrim = document.getElementById('scrim');
-
-    function setDrawerOpen(isOpen) {
-      if (!drawer || !scrim || !menuBtn) return;
-      drawer.inert = !isOpen;
-      drawer.classList.toggle('open', isOpen);
-      scrim.hidden = !isOpen;
-      menuBtn.setAttribute('aria-expanded', String(isOpen));
-    }
-
-    menuBtn?.addEventListener('click', () => setDrawerOpen(true));
-    menuClose?.addEventListener('click', () => setDrawerOpen(false));
-    scrim?.addEventListener('click', () => setDrawerOpen(false));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') setDrawerOpen(false);
+    import { initGlobalNavbar } from './js/components/navbar.js';
+    document.addEventListener('DOMContentLoaded', () => {
+      initGlobalNavbar();
     });
   </script>
 </body>

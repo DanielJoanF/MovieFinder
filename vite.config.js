@@ -17,7 +17,8 @@ export default defineConfig({
       input: {
         home: path.resolve('client/index.html'),
         detail: path.resolve('client/detail.html'),
-        library: path.resolve('client/library.html')
+        library: path.resolve('client/library.html'),
+        about: path.resolve('client/about.html')
       }
     },
     outDir: '../dist',
