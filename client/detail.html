@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +9,15 @@
   <link rel="stylesheet" href="./css/menu.css">
   <link rel="stylesheet" href="./css/detail.css">
 </head>
+
 <body>
   <div class="detail-art" aria-hidden="true"></div>
   <header class="bar wrap">
-    <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="drawer">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false"
+      aria-controls="drawer">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+      </svg>
     </button>
     <a class="brand" href="./" aria-label="Film Urang">
       <img
@@ -34,10 +39,12 @@
     <div class="drawer-head">
       <span class="brand">FilmUrang</span>
       <button type="button" id="menu-close" class="menu-btn" aria-label="Tutup menu">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
       </button>
     </div>
- <nav>
+    <nav>
       <details class="d-group" open>
         <summary>Library</summary>
         <a class="d-item" href="./library.html?tab=riwayat">Riwayat tontonan</a>
@@ -54,7 +61,10 @@
   <main class="wrap detail-page">
     <section class="film-info">
       <div id="media" hidden><img id="poster" alt=""></div>
-      <div><h1 id="title">Memuat film...</h1><p id="meta"></p><p id="overview" aria-live="polite"></p>
+      <div>
+        <h1 id="title">Memuat film...</h1>
+        <p id="meta"></p>
+        <p id="overview" aria-live="polite"></p>
         <div class="watch-actions">
           <button class="btn btn-main" id="play" disabled>Putar film</button>
           <button class="btn btn-quiet" id="save" hidden>+ Watch Later</button>
@@ -77,4 +87,5 @@
   </section>
   <script type="module" src="./js/pages/detail.js"></script>
 </body>
+
 </html>

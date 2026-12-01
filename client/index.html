@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +11,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/menu.css" />
 </head>
+
 <body>
   <div class="backdrop" aria-hidden="true">
     <div class="bg" id="bg-a"></div>
@@ -20,8 +22,11 @@
 
   <div class="stage">
     <header class="bar wrap">
-      <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="drawer">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false"
+        aria-controls="drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
       </button>
       <a class="brand" href="./" aria-label="Film Urang">
         <img
@@ -49,7 +54,9 @@
           <button type="button" class="btn btn-main" id="hero-open">Putar</button>
           <button type="button" class="btn btn-quiet" id="hero-fav">Favorit</button>
         </div>
-        <noscript><p class="hero-text">Halaman ini membutuhkan JavaScript untuk memuat daftar film.</p></noscript>
+        <noscript>
+          <p class="hero-text">Halaman ini membutuhkan JavaScript untuk memuat daftar film.</p>
+        </noscript>
       </section>
 
       <section id="shelf" class="shelf" aria-labelledby="shelf-title">
@@ -57,33 +64,41 @@
         <div class="rail" id="rail"></div>
       </section>
     </main>
-    <div class="collections-wrap"><div class="wrap collections">
-      <section class="shelf collection" id="favorites" aria-labelledby="favorites-title">
-        <h2 id="favorites-title">Favorit</h2>
-        <div class="rail-frame">
-          <div class="rail" id="favorites-rail"></div>
-          <button class="rail-arrow prev" aria-label="Geser Favorit ke kiri" aria-controls="favorites-rail" hidden>&#10094;</button>
-          <button class="rail-arrow next" aria-label="Geser Favorit ke kanan" aria-controls="favorites-rail" hidden>&#10095;</button>
-        </div>
-      </section>
-      <section class="shelf collection" id="watch-later" aria-labelledby="watch-later-title">
-        <h2 id="watch-later-title">Watch Later</h2>
-        <div class="rail-frame">
-          <div class="rail" id="watch-later-rail"></div>
-          <button class="rail-arrow prev" aria-label="Geser Watch Later ke kiri" aria-controls="watch-later-rail" hidden>&#10094;</button>
-          <button class="rail-arrow next" aria-label="Geser Watch Later ke kanan" aria-controls="watch-later-rail" hidden>&#10095;</button>
-        </div>
-      </section>
-      <section class="shelf collection" id="riwayat" aria-labelledby="riwayat-title">
-        <h2 id="riwayat-title">Riwayat tontonan</h2>
-        <div class="rail-frame">
-          <div class="rail" id="riwayat-rail"></div>
-          <button class="rail-arrow prev" aria-label="Geser Riwayat tontonan ke kiri" aria-controls="riwayat-rail" hidden>&#10094;</button>
-          <button class="rail-arrow next" aria-label="Geser Riwayat tontonan ke kanan" aria-controls="riwayat-rail" hidden>&#10095;</button>
-        </div>
-      </section>
-      
-    </div></div>
+    <div class="collections-wrap">
+      <div class="wrap collections">
+        <section class="shelf collection" id="favorites" aria-labelledby="favorites-title">
+          <h2 id="favorites-title">Favorit</h2>
+          <div class="rail-frame">
+            <div class="rail" id="favorites-rail"></div>
+            <button class="rail-arrow prev" aria-label="Geser Favorit ke kiri" aria-controls="favorites-rail"
+              hidden>&#10094;</button>
+            <button class="rail-arrow next" aria-label="Geser Favorit ke kanan" aria-controls="favorites-rail"
+              hidden>&#10095;</button>
+          </div>
+        </section>
+        <section class="shelf collection" id="watch-later" aria-labelledby="watch-later-title">
+          <h2 id="watch-later-title">Watch Later</h2>
+          <div class="rail-frame">
+            <div class="rail" id="watch-later-rail"></div>
+            <button class="rail-arrow prev" aria-label="Geser Watch Later ke kiri" aria-controls="watch-later-rail"
+              hidden>&#10094;</button>
+            <button class="rail-arrow next" aria-label="Geser Watch Later ke kanan" aria-controls="watch-later-rail"
+              hidden>&#10095;</button>
+          </div>
+        </section>
+        <section class="shelf collection" id="riwayat" aria-labelledby="riwayat-title">
+          <h2 id="riwayat-title">Riwayat tontonan</h2>
+          <div class="rail-frame">
+            <div class="rail" id="riwayat-rail"></div>
+            <button class="rail-arrow prev" aria-label="Geser Riwayat tontonan ke kiri" aria-controls="riwayat-rail"
+              hidden>&#10094;</button>
+            <button class="rail-arrow next" aria-label="Geser Riwayat tontonan ke kanan" aria-controls="riwayat-rail"
+              hidden>&#10095;</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
     <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-col footer-brand-group">
@@ -114,10 +129,12 @@
     <div class="drawer-head">
       <span class="brand">FilmUrang</span>
       <button type="button" id="menu-close" class="menu-btn" aria-label="Tutup menu">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
       </button>
     </div>
- <nav>
+    <nav>
       <details class="d-group" open>
         <summary>Library</summary>
         <a class="d-item" href="./library.html?tab=riwayat">Riwayat tontonan</a>
@@ -134,4 +151,5 @@
 
   <script type="module" src="./js/pages/home.js"></script>
 </body>
+
 </html>
