@@ -47,15 +47,38 @@
       <section class="about-section" aria-labelledby="features-heading">
         <div class="about-card about-card-wide">
           <p class="about-subtitle">FilmUrang</p>
-          <h2 id="features-heading">Apa yang bisa kamu lakukan</h2>
-          <ul class="about-list">
-            <li>Menjelajahi film trending dan mencari judul film favoritmu dengan cepat.</li>
-            <li>Melihat informasi detail film serta trailer sebelum memutuskan menonton.</li>
-            <li>Menyimpan tontonan ke daftar Favorit, Watch later, dan memantau Riwayat tontonan.</li>
-          </ul>
-        </div>
-      </section>
+          <h2 id="features-heading">Apa yang bisa kamu lakukan?</h2>
+          <p class="about-description">
+            Semua kebutuhan eksplorasi film dalam satu tempat.
+          </p>
 
+    <div class="about-features">
+      <article class="about-feature">
+        <span class="about-feature-icon">⌕</span>
+        <h3>Jelajahi Film</h3>
+        <p>Temukan film trending dan cari judul favoritmu dengan mudah.</p>
+      </article>
+
+      <article class="about-feature">
+        <span class="about-feature-icon">▣</span>
+        <h3>Detail & Trailer</h3>
+        <p>Lihat sinopsis, informasi, dan trailer sebelum menonton.</p>
+      </article>
+
+      <article class="about-feature">
+        <span class="about-feature-icon">♥</span>
+        <h3>Favorit</h3>
+        <p>Kumpulkan film yang menjadi pilihanmu.</p>
+      </article>
+
+      <article class="about-feature">
+        <span class="about-feature-icon">◷</span>
+        <h3>Riwayat & Watch Later</h3>
+        <p>Simpan rencana tontonan dan pantau riwayat film.</p>
+      </article>
+    </div>
+  </div>
+</section>
       <section class="about-grid" aria-label="Detail pengembang dan sumber data">
         <article class="about-card">
           <h2>Pengembang</h2>
@@ -119,11 +142,20 @@
     </nav>
   </aside>
 
-  <script type="module">
-    import { initGlobalNavbar } from './js/components/navbar.js';
-    document.addEventListener('DOMContentLoaded', () => {
-      initGlobalNavbar();
-    });
-  </script>
+    <script type="module">
+      import { initGlobalNavbar } from './js/components/navbar.js';
+
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+
+      window.addEventListener('pageshow', () => {
+        window.scrollTo(0, 0);
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initGlobalNavbar();
+      });
+</script>
 </body>
 </html>

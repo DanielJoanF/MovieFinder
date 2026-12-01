@@ -1,11 +1,12 @@
+
 .about-page {
   padding-top: 2rem;
   padding-bottom: 3rem;
 }
 
 .about-hero {
-  max-width: 64ch;
-  margin-bottom: 2rem;
+  max-width: 100ch;
+  margin-bottom: 0;
 }
 
 .eyebrow {
@@ -33,6 +34,7 @@
 
 /* Bagian Fitur Utama */
 .about-section {
+  margin-top: 0;
   margin-bottom: 1.25rem;
 }
 
@@ -108,15 +110,6 @@
   color: rgba(255, 255, 255, 0.56) !important;
 }
 
-@media (max-width: 640px) {
-  .about-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .about-card {
-    padding: 1.25rem;
-  }
-}
 /* ===== Sticky Footer Wrapper ===== */
 .stage,
 body.plain {
@@ -212,7 +205,20 @@ body.plain > .page {
   color: rgba(255, 255, 255, 0.46);
 }
 
+/* ===== Responsive ===== */
 @media (max-width: 640px) {
+  .about-page {
+    padding-top: 2rem;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-card {
+    padding: 1.25rem;
+  }
+
   .site-footer {
     padding: 2rem 0 1.25rem;
   }
@@ -221,4 +227,101 @@ body.plain > .page {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+}
+
+/* ===== Perbaikan Layout Halaman About ===== */
+.stage > main.about-page {
+  position: relative;
+  flex: 1 0 auto;
+  width: 100%;
+  height: auto;
+  min-height: auto;
+  justify-content: flex-start;
+  gap: 0;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* Posisi judul dan deskripsi */
+.about-page .about-hero {
+  margin-bottom: 1.5rem;
+}
+
+/* Posisi kartu fitur */
+.about-page .about-section {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.about-description {
+  color: var(--ink-soft);
+  margin: 0 0 1.5rem;
+  line-height: 1.7;
+}
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.about-feature {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.about-feature:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.about-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+.about-feature h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.about-feature p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .about-features {
+    grid-template-columns: 1fr;
+  }
+}
+.about-section {
+  margin-bottom: 2rem;
+}
+
+.about-card h2 {
+  margin-bottom: 1rem;
+}
+
+.about-card p {
+  line-height: 1.7;
+}
+.about-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
 }
