@@ -1,4 +1,4 @@
-// Simple LocalStorage Database untuk MovieFinder (tanpa perlu login)
+// Simple LocalStorage Database untuk FilmUrang (tanpa perlu login)
 const KEYS = {
   FAVORITES: 'moviefinder_favorites',
   HISTORY: 'moviefinder_history',

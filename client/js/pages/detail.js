@@ -99,7 +99,7 @@ async function loadDetail() {
     if (!/^\d+$/.test(id || '')) throw new Error('Invalid Movie ID');
     const movie = await apiRequest(`/movies/${id}`);
 
-    document.title = `${movie.title} · MovieFinder`;
+    document.title = `${movie.title} · FilmUrang`;
     $('#title').textContent = movie.title;
     $('#meta').textContent = [
       movie.release_date?.slice(0, 4),
@@ -122,42 +122,52 @@ async function loadDetail() {
 
     setupSaveButton(movie);
 
-    const dialog = $('#player-dialog');
+    const playerScreen = $('#player-screen');
     const body = $('#player-body');
+    const serverButtonsEl = $('#server-buttons');
+    const closeBtn = $('#player-close');
 
-    function buildVidSrcPlayer(tmdbId, hostIndex = 0) {
-      const embedUrl = getVidSrcUrl(tmdbId, hostIndex);
+    function renderVidSrcPlayer(tmdbId, hostIndex = 0) {
       const wrapper = document.createElement('div');
       wrapper.className = 'vidsrc-wrapper';
 
       const frame = document.createElement('iframe');
-      frame.src = embedUrl;
+      frame.src = getVidSrcUrl(tmdbId, hostIndex);
       frame.title = `Pemutar: ${movie.title}`;
       frame.allow = 'autoplay; encrypted-media; fullscreen';
       frame.allowFullscreen = true;
       frame.setAttribute('frameborder', '0');
-      const switchSource = document.createElement('button');
-      switchSource.type = 'button';
-      switchSource.className = 'btn btn-quiet';
-      switchSource.textContent = 'Ganti sumber pemutar';
-      switchSource.onclick = () => {
-        const next = (hostIndex + 1) % VIDSRC_HOSTS.length;
-        body.replaceChildren(buildVidSrcPlayer(tmdbId, next));
-        body.querySelector('button')?.focus();
-      };
 
       wrapper.appendChild(frame);
-      const player = document.createDocumentFragment();
-      player.append(wrapper, switchSource);
-      return player;
+      body.replaceChildren(wrapper);
+
+      if (serverButtonsEl) {
+        const buttons = VIDSRC_HOSTS.map((_, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-quiet server-btn';
+          btn.textContent = `Server ${idx + 1}`;
+          btn.setAttribute('aria-pressed', String(idx === hostIndex));
+          btn.onclick = () => {
+            frame.src = getVidSrcUrl(tmdbId, idx);
+            serverButtonsEl.querySelectorAll('.server-btn').forEach((el, i) => {
+              el.setAttribute('aria-pressed', String(i === idx));
+            });
+          };
+          return btn;
+        });
+        serverButtonsEl.replaceChildren(...buttons);
+      }
     }
 
     function openPlayer() {
-      if (!dialog || !body || dialog.open) return;
+      if (!playerScreen || !body || !playerScreen.hidden) return;
       $('#media iframe')?.remove();
-      dialog.showModal();
+      playerScreen.hidden = false;
+      document.body.classList.add('no-scroll');
       $('#player-title').textContent = movie.title;
-      body.replaceChildren(buildVidSrcPlayer(id));
+      renderVidSrcPlayer(id, 0);
+      closeBtn?.focus();
       addToHistory(movie);
 
       try {
@@ -168,15 +178,23 @@ async function loadDetail() {
           time: Date.now()
         }));
       } catch {}
-
     }
 
-    if (dialog && body) {
-      dialog.onclose = () => {
-        body.replaceChildren();
-        showTrailer(movie, false);
-        $('#play')?.focus();
-      };
+    function closePlayer() {
+      if (!playerScreen || playerScreen.hidden) return;
+      playerScreen.hidden = true;
+      document.body.classList.remove('no-scroll');
+      body.replaceChildren();
+      serverButtonsEl?.replaceChildren();
+      showTrailer(movie, false);
+      $('#play')?.focus();
+    }
+
+    if (playerScreen && body) {
+      if (closeBtn) closeBtn.onclick = closePlayer;
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !playerScreen.hidden) closePlayer();
+      });
       const playBtn = $('#play');
       playBtn.disabled = false;
       playBtn.onclick = openPlayer;

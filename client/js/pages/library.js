@@ -38,7 +38,7 @@ if (!TABS[currentTab]) currentTab = 'riwayat';
 function renderLibrary() {
   const t = TABS[currentTab];
   $('#page-title').textContent = t.title;
-  document.title = `${t.title} | MovieFinder`;
+  document.title = `${t.title} | FilmUrang`;
 
   document.querySelectorAll('.tab').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.tab === currentTab))

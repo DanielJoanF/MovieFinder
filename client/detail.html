@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Detail film · MovieFinder</title>
+  <title>Detail film · FilmUrang</title>
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/menu.css">
   <link rel="stylesheet" href="./css/detail.css">
@@ -14,7 +14,7 @@
     <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="drawer">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
     </button>
-    <a class="brand" href="./">MovieFinder</a>
+    <a class="brand" href="./">FilmUrang</a>
  
     <div class="header-right">
       <form id="search-form" role="search">
@@ -27,7 +27,7 @@
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer" aria-label="Menu" inert>
     <div class="drawer-head">
-      <span class="brand">MovieFinder</span>
+      <span class="brand">FilmUrang</span>
       <button type="button" id="menu-close" class="menu-btn" aria-label="Tutup menu">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
       </button>
@@ -60,10 +60,16 @@
       </div>
     </section>
   </main>
-  <dialog id="player-dialog" aria-labelledby="player-title">
-    <form method="dialog"><button class="btn btn-quiet" autofocus>Tutup</button></form>
-    <h2 id="player-title">Pemutar film</h2><div id="player-body"></div>
-  </dialog>
+  <section id="player-screen" class="player-screen" hidden aria-label="Pemutar film">
+    <div class="player-topbar">
+      <h2 id="player-title">Pemutar film</h2>
+      <div class="player-controls">
+        <div id="server-buttons" class="server-buttons" role="group" aria-label="Pilih server pemutar"></div>
+        <button type="button" id="player-close" class="btn btn-quiet">Tutup</button>
+      </div>
+    </div>
+    <div id="player-body"></div>
+  </section>
   <script type="module" src="./js/pages/detail.js"></script>
 </body>
 </html>
