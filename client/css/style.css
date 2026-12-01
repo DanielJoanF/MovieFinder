@@ -114,9 +114,16 @@ img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(9 11 14 / 98%) 0%, rgb(9 11 14 / 78%) 29%, transparent 86%),
-    linear-gradient(0deg, var(--bg) 2%, rgb(9 11 14 / 72%) 28%, transparent 75%),
-    linear-gradient(180deg, rgb(9 11 14 / 78%), transparent 24%);
+    linear-gradient(90deg,
+      rgb(9 11 14 / 90%) 0%,
+      rgb(9 11 14 / 55%) 40%,
+      rgb(9 11 14 / 15%) 100%
+    ),
+    linear-gradient(180deg,
+      rgb(9 11 14 / 25%) 0%,
+      transparent 45%,
+      rgb(9 11 14 / 65%) 100%
+    );
 }
 
 /* Layout halaman dan header */
@@ -136,11 +143,6 @@ img {
   padding-block: 1.25rem;
 }
 
-.brand {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--accent);
-}
 
 .header-right {
   display: flex;
@@ -501,20 +503,6 @@ img {
 }
 
 /* Navigasi dan pencarian */
-.bar.wrap {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  max-width: none;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  padding: .7rem max(var(--gutter), calc((100% - var(--measure)) / 2 + var(--gutter)));
-  background: rgb(9 11 14 / 94%);
-  backdrop-filter: blur(12px);
-}
-
 .site-nav {
   display: flex;
   align-items: center;
@@ -728,18 +716,13 @@ img {
 
 /* Header tetap dan posisi hero terhadap shelf */
 :root {
-  --nav-height: 4.5rem;
+  --nav-height: 58px;
 }
 
 body {
   padding-top: var(--nav-height);
 }
 
-header.bar.wrap {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 30;
-}
 
 #shelf,
 .collections > section {
@@ -845,7 +828,7 @@ body.plain > .page {
 
 /* ===== Footer ===== */
 .site-footer {
-  margin-top: 4rem;
+  margin-top: 0 !important;
   position: relative;
   background: linear-gradient(
     180deg,
@@ -933,5 +916,114 @@ body.plain > .page {
   .footer-inner {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+}
+/* Menghilangkan jarak antara koleksi dan footer */
+.collections-wrap {
+  margin-bottom: 0;
+}
+
+.site-footer {
+  margin-top: 0 !important;
+}
+
+
+/* =========================================
+   NAVBAR FILM URANG
+========================================= */
+
+.bar.wrap {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 100%;
+  max-width: none;
+  height: 58px;
+  min-height: 58px;
+
+  padding: 0 max(
+    var(--gutter),
+    calc((100% - var(--measure)) / 2 + var(--gutter))
+  );
+
+  background: linear-gradient(
+    90deg,
+    rgba(10, 10, 12, 0.65) 0%,
+    rgba(15, 10, 12, 0.48) 50%,
+    rgba(25, 10, 12, 0.30) 100%
+  );
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Logo Film Urang */
+.bar .brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 150px;
+  height: 54px;
+  flex-shrink: 0;
+  overflow: visible;
+  text-decoration: none;
+}
+
+.bar .brand-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Tombol menu dan area kanan */
+.bar .menu-btn {
+  flex-shrink: 0;
+}
+
+.bar .header-right {
+  margin-left: auto;
+  min-width: 0;
+}
+
+/* Penyesuaian layar kecil */
+@media (max-width: 900px) {
+  .bar.wrap {
+    flex-wrap: nowrap;
+  }
+
+  .bar .header-right {
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .bar.wrap {
+    height: 54px;
+    min-height: 54px;
+    gap: 0.3rem 0.75rem;
+  }
+
+  .bar .brand {
+    width: 120px;
+    height: 48px;
+  }
+
+  .bar .header-right {
+    flex: 1;
+  }
+
+  .bar #search-form {
+    width: 100%;
+    min-width: 0;
   }
 }
