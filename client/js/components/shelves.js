@@ -1,17 +1,7 @@
-import { getFavorites } from '../services/db.js';
+import { getFavorites, getWatchLater, getHistory } from '../services/db.js';
 import { TMDB_IMG_BASE } from '../constants/genres.js';
 
-const api = import.meta.env?.VITE_API ?? '/api';
-
-function decode(value) {
-  try {
-    const movie = JSON.parse(value);
-    if (typeof movie?.title === 'string') return movie;
-  } catch { /* Fallback jika tersimpan format judul langsung */ }
-  return { title: value };
-}
-
-function setupShelf(section, prefix, empty) {
+function setupShelf(section, getList, storageKey, empty) {
   if (!section) return;
   const rail = section.querySelector('.rail');
   const prev = section.querySelector('.prev');
@@ -39,79 +29,78 @@ function setupShelf(section, prefix, empty) {
 
   function render() {
     rail.replaceChildren();
-    try {
-      const entries = prefix === 'moviefinder_favorites'
-        ? getFavorites().map(m => ({
-            key: prefix + m.id,
-            movie: { title: m.title, year: m.year, poster: m.poster_path || '' }
-          }))
-        : Object.keys(localStorage)
-            .filter(key => key.startsWith(prefix))
-            .map(key => ({ key, value: localStorage.getItem(key) }))
-            .filter(entry => entry.value)
-            .map(entry => ({ ...entry, movie: decode(entry.value) }))
-            .sort((a, b) => (b.movie.time || 0) - (a.movie.time || 0));
+    const list = getList();
 
-      for (const { key, value, movie } of entries) {
-        const id = key.slice(prefix.length);
-        if (!/^\d+$/.test(id)) continue;
+    if (!list.length) {
+      rail.textContent = empty;
+      controls();
+      return;
+    }
 
-        const card = document.createElement('a');
-        card.className = 'card';
-        card.href = `./detail.html?id=${id}`;
-        card.innerHTML = '<span class="poster"></span><span class="card-title"></span>';
-        card.lastElementChild.textContent = movie.title;
-        const poster = card.firstElementChild;
-        poster.textContent = movie.title;
+    for (const movie of list) {
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = `./detail.html?id=${encodeURIComponent(movie.id)}`;
 
-        function paint(data) {
-          if (data.poster) {
-            const img = new Image();
-            img.alt = '';
-            img.loading = 'lazy';
-            img.src = `${TMDB_IMG_BASE}/w342${data.poster}`;
-            poster.replaceChildren(img);
-          }
-          if (data.year) {
-            const year = document.createElement('span');
-            year.className = 'year';
-            year.textContent = data.year;
-            poster.append(year);
-          }
-        }
-
-        rail.append(card);
-        if ('poster' in movie) {
-          paint(movie);
-        } else {
-          fetch(`${api}/movies/${id}`)
-            .then(r => (r.ok ? r.json() : Promise.reject()))
-            .then(detail => {
-              const data = { ...movie, poster: detail.poster_path || '', year: detail.release_date?.slice(0, 4) || '' };
-              paint(data);
-              if (localStorage.getItem(key) === value) {
-                localStorage.setItem(key, JSON.stringify(data));
-              }
-            })
-            .catch(() => {});
-        }
+      const poster = document.createElement('span');
+      poster.className = 'poster';
+      if (movie.poster_path) {
+        const img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = `${TMDB_IMG_BASE}/w342${movie.poster_path}`;
+        poster.append(img);
+      } else {
+        poster.textContent = movie.title || '';
       }
 
-      if (!rail.childElementCount) rail.textContent = empty;
-    } catch {
-      rail.textContent = 'Penyimpanan browser tidak tersedia.';
+      if (movie.year) {
+        const year = document.createElement('span');
+        year.className = 'year';
+        year.textContent = movie.year;
+        poster.append(year);
+      }
+
+      const title = document.createElement('span');
+      title.className = 'card-title';
+      title.textContent = movie.title || '';
+
+      card.append(poster, title);
+      rail.append(card);
     }
+
     controls();
   }
 
   render();
-  if (prefix === 'moviefinder_favorites') window.addEventListener('favoriteschange', render);
-  window.addEventListener('pageshow', event => { if (event.persisted) render(); });
-  window.addEventListener('storage', event => { if (!event.key || event.key.startsWith(prefix)) render(); });
+  if (storageKey === 'moviefinder_favorites') {
+    window.addEventListener('favoriteschange', render);
+  }
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) render();
+  });
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key === storageKey) render();
+  });
 }
 
 export function initCollectionShelves() {
-  setupShelf(document.querySelector('#watch-later'), 'moviefinder.watchLater.', 'Simpan film dari halaman detail untuk menambahkannya ke Watch Later.');
-  setupShelf(document.querySelector('#riwayat'), 'moviefinder.history.', 'Film yang kamu putar akan muncul di sini.');
-  setupShelf(document.querySelector('#favorites'), 'moviefinder_favorites', 'Film yang kamu tandai sebagai favorit akan muncul di sini.');
+  setupShelf(
+    document.querySelector('#watch-later'),
+    getWatchLater,
+    'moviefinder_watchlater',
+    'Simpan film dari halaman detail untuk menambahkannya ke Watch Later.'
+  );
+  setupShelf(
+    document.querySelector('#riwayat'),
+    getHistory,
+    'moviefinder_history',
+    'Film yang kamu putar akan muncul di sini.'
+  );
+  setupShelf(
+    document.querySelector('#favorites'),
+    getFavorites,
+    'moviefinder_favorites',
+    'Film yang kamu tandai sebagai favorit akan muncul di sini.'
+  );
 }

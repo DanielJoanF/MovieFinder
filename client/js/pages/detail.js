@@ -5,8 +5,6 @@ import { initGlobalNavbar } from '../components/navbar.js';
 import { apiRequest } from '../api/movies.js';
 
 const id = new URLSearchParams(location.search).get('id');
-const prefix = 'moviefinder.watchLater.';
-const legacyKey = prefix + id;
 
 // Daftar domain VidSrc sebagai fallback pemutar
 const VIDSRC_HOSTS = [
@@ -22,43 +20,29 @@ function getVidSrcUrl(tmdbId, hostIndex = 0) {
 
 function updateSaveUI(movieId) {
   const isSaved = isWatchLater(movieId) || localStorage.getItem(legacyKey) !== null;
-  const saveBtn = $('#save');
-  if (!saveBtn) return;
-  saveBtn.textContent = isSaved ? 'Hapus dari Watch Later' : '+ Watch Later';
-  saveBtn.setAttribute('aria-pressed', String(isSaved));
-}
 
-function setupSaveButton(movie) {
-  const saveBtn = $('#save');
-  if (!saveBtn) return;
-  updateSaveUI(movie.id);
-  saveBtn.hidden = false;
+  function updateSaveUI(movieId) {
+    const isSaved = isWatchLater(movieId);
+    const saveBtn = $('#save');
+    if (!saveBtn) return;
+    saveBtn.textContent = isSaved ? 'Hapus dari Watch Later' : '+ Watch Later';
+    saveBtn.setAttribute('aria-pressed', String(isSaved));
+  }
 
-  saveBtn.onclick = () => {
-    try {
-      const isCurrentlySaved = isWatchLater(movie.id) || localStorage.getItem(legacyKey) !== null;
-      if (isCurrentlySaved) {
-        localStorage.removeItem(legacyKey);
-        if (isWatchLater(movie.id)) toggleWatchLater(movie);
-      } else {
-        localStorage.setItem(legacyKey, JSON.stringify({
-          title: movie.title,
-          poster: movie.poster_path || '',
-          year: movie.release_date?.slice(0, 4) || '',
-          time: Date.now()
-        }));
-        if (!isWatchLater(movie.id)) toggleWatchLater(movie);
-      }
+  function setupSaveButton(movie) {
+    const saveBtn = $('#save');
+    if (!saveBtn) return;
+    updateSaveUI(movie.id);
+    saveBtn.hidden = false;
+
+    saveBtn.onclick = () => {
+      toggleWatchLater(movie);
       updateSaveUI(movie.id);
-    } catch {
-      $('#notice').textContent = 'Perubahan gagal disimpan.';
-    }
-  };
+    };
 
-  window.addEventListener('storage', () => updateSaveUI(movie.id));
-}
+    window.addEventListener('storage', () => updateSaveUI(movie.id));
+  }
 
-function showTrailer(movie, allowAutoplay = true) {
   const trailers = (movie.videos?.results || []).filter(v =>
     v.site === 'YouTube' && v.type === 'Trailer' && /^[\w-]{11}$/.test(v.key)
   );
@@ -177,7 +161,7 @@ async function loadDetail() {
           year: movie.release_date?.slice(0, 4),
           time: Date.now()
         }));
-      } catch {}
+      } catch { }
     }
 
     function closePlayer() {

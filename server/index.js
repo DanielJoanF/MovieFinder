@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import {
   searchMovies,
   getTrendingMovies,
@@ -10,6 +12,9 @@ import {
 } from './tmdb.js';
 
 dotenv.config();
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '../dist');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -100,6 +105,9 @@ async function handleMoviesByGenre(req, res) {
 
 app.get('/api/genres/:genreId/movies', handleMoviesByGenre);
 app.get('/api/movies/genre/:genreId', handleMoviesByGenre);
+
+// Serve hasil build frontend (dist) untuk mode production / Docker
+app.use(express.static(distDir));
 
 app.listen(PORT, () => {
   console.log(`Movie Finder API listening on http://localhost:${PORT}`);

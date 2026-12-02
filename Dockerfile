@@ -6,7 +6,6 @@ WORKDIR /app
 
 # Copy package files first for better caching
 COPY package*.json ./
-COPY client/package*.json ./client/ 2>/dev/null || true
 
 # Install all dependencies (including devDependencies for build)
 RUN npm ci
