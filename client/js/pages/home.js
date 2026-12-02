@@ -2,9 +2,7 @@ import { toggleFavorite, isFavorite } from '../services/db.js';
 import { TMDB_IMG_BASE, GENRES } from '../constants/genres.js';
 import { $, yearOf, nameOf } from '../utils/dom.js';
 import { initGlobalNavbar } from '../components/navbar.js';
-import { initCollectionShelves } from '../components/shelves.js';
-import { apiRequest } from '../api/movies.js';
-import { fetchMoviesByGenreAPI } from '../api/movies.js';
+import { apiRequest, fetchMoviesByGenreAPI } from '../api/movies.js';
 
 const ROTATE_MS = 9000;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -259,8 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     onGenreClick: (id, name) => showGenre(id, name)
   });
 
-  initCollectionShelves();
-
   el.open?.addEventListener('click', () => {
     const movie = state.list[state.index];
     if (movie) {
@@ -273,7 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = state.list[state.index];
     if (!m) return;
     toggleFavorite(m);
-    window.dispatchEvent(new Event('favoriteschange'));
     updateFavButton(m.id);
   });
 
