@@ -19,30 +19,28 @@ function getVidSrcUrl(tmdbId, hostIndex = 0) {
 }
 
 function updateSaveUI(movieId) {
-  const isSaved = isWatchLater(movieId) || localStorage.getItem(legacyKey) !== null;
+  const isSaved = isWatchLater(movieId);
+  const saveBtn = $('#save');
+  if (!saveBtn) return;
+  saveBtn.textContent = isSaved ? 'Hapus dari Watch Later' : '+ Watch Later';
+  saveBtn.setAttribute('aria-pressed', String(isSaved));
+}
 
-  function updateSaveUI(movieId) {
-    const isSaved = isWatchLater(movieId);
-    const saveBtn = $('#save');
-    if (!saveBtn) return;
-    saveBtn.textContent = isSaved ? 'Hapus dari Watch Later' : '+ Watch Later';
-    saveBtn.setAttribute('aria-pressed', String(isSaved));
-  }
+function setupSaveButton(movie) {
+  const saveBtn = $('#save');
+  if (!saveBtn) return;
+  updateSaveUI(movie.id);
+  saveBtn.hidden = false;
 
-  function setupSaveButton(movie) {
-    const saveBtn = $('#save');
-    if (!saveBtn) return;
+  saveBtn.onclick = () => {
+    toggleWatchLater(movie);
     updateSaveUI(movie.id);
-    saveBtn.hidden = false;
+  };
 
-    saveBtn.onclick = () => {
-      toggleWatchLater(movie);
-      updateSaveUI(movie.id);
-    };
+  window.addEventListener('storage', () => updateSaveUI(movie.id));
+}
 
-    window.addEventListener('storage', () => updateSaveUI(movie.id));
-  }
-
+function showTrailer(movie, allowAutoplay = true) {
   const trailers = (movie.videos?.results || []).filter(v =>
     v.site === 'YouTube' && v.type === 'Trailer' && /^[\w-]{11}$/.test(v.key)
   );
@@ -153,15 +151,6 @@ async function loadDetail() {
       renderVidSrcPlayer(id, 0);
       closeBtn?.focus();
       addToHistory(movie);
-
-      try {
-        localStorage.setItem(`moviefinder.history.${id}`, JSON.stringify({
-          title: movie.title,
-          poster: movie.poster_path || '',
-          year: movie.release_date?.slice(0, 4),
-          time: Date.now()
-        }));
-      } catch { }
     }
 
     function closePlayer() {
