@@ -828,7 +828,7 @@ body.plain > .page {
 
 /* ===== Footer ===== */
 .site-footer {
-  margin-top: 0 !important;
+  margin-top: 4rem;
   position: relative;
   background: linear-gradient(
     180deg,
@@ -908,6 +908,10 @@ body.plain > .page {
   color: rgba(255, 255, 255, 0.46);
 }
 
+.stage > .main + .site-footer {
+  margin-top: 0;
+}
+
 @media (max-width: 640px) {
   .site-footer {
     padding: 2rem 0 1.25rem;
@@ -918,20 +922,9 @@ body.plain > .page {
     gap: 1.5rem;
   }
 }
-/* Menghilangkan jarak antara koleksi dan footer */
-.collections-wrap {
-  margin-bottom: 0;
-}
-
-.site-footer {
-  margin-top: 0 !important;
-}
 
 
-/* =========================================
-   NAVBAR FILM URANG
-========================================= */
-
+/* NAVBAR */
 .bar.wrap {
   position: fixed;
   inset: 0 0 auto;
