@@ -12,16 +12,23 @@ import {
 } from '../api/movies.js';
 
 const ROTATE_MS = 9000;
+const CAROUSEL_MAX = 10;
+const GENRE_MAP = new Map(GENRES);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const el = {
+  main: $('#home-main') || $('.stage > .main'),
+  hero: $('#hero'),
+  shelf: $('#shelf'),
   rail: $('#rail'),
   shelfTitle: $('#shelf-title'),
+  badge: $('#hero-badge'),
   title: $('#hero-title'),
   text: $('#hero-text'),
   meta: $('#hero-meta'),
   open: $('#hero-open'),
   fav: $('#hero-fav'),
+  dots: $('#hero-dots'),
   root: document.documentElement,
   layers: [$('#bg-a'), $('#bg-b')],
   homeCollections: $('#home-collections'),
@@ -137,7 +144,57 @@ function renderRail() {
   });
 }
 
+function renderDots() {
+  if (!el.dots) return;
+  el.dots.replaceChildren();
+  if (!state.isDefaultHome || state.list.length < 2) {
+    el.dots.hidden = true;
+    return;
+  }
+
+  state.list.forEach((m, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'hero-dot';
+    dot.dataset.i = i;
+    const movieTitle = nameOf(m) || 'Film';
+    dot.setAttribute('aria-label', `Slide ${i + 1}: ${movieTitle}`);
+    dot.setAttribute('aria-current', String(i === state.index));
+    dot.addEventListener('click', () => {
+      select(i, true, false);
+    });
+    el.dots.append(dot);
+  });
+
+  el.dots.hidden = false;
+}
+
+function updateHeroMode() {
+  el.main?.classList.toggle('mode-carousel', state.isDefaultHome);
+  if (el.shelf) el.shelf.hidden = state.isDefaultHome;
+  if (el.dots) el.dots.hidden = !state.isDefaultHome || state.list.length < 2;
+}
+
+function createStarIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z');
+  path.setAttribute('fill', 'currentColor');
+  svg.append(path);
+  return svg;
+}
+
 function paintHero(m, detail) {
+  if (el.badge) {
+    el.badge.textContent = m.media_type === 'tv' ? 'SERIAL TV' : 'FILM';
+    el.badge.hidden = false;
+  }
+
   const logo = detail?.images?.logos?.find((l) => !l.iso_639_1 || l.iso_639_1 === 'en') || detail?.images?.logos?.[0];
   el.title.replaceChildren();
   if (logo) {
@@ -160,11 +217,30 @@ function paintHero(m, detail) {
     s.textContent = txt;
     el.meta.append(s);
   };
-  add(yearOf(m));
-  if (m.vote_average) add(`TMDB ${m.vote_average.toFixed(1)}`, 'score');
-  add(m.media_type === 'tv' ? 'Serial' : 'Film');
-  if (detail?.runtime) add(`${detail.runtime} menit`);
-  (detail?.genres || []).slice(0, 3).forEach((g) => add(g.name));
+
+  const vote = typeof m.vote_average === 'number' && m.vote_average > 0
+    ? m.vote_average
+    : (typeof detail?.vote_average === 'number' && detail.vote_average > 0 ? detail.vote_average : 0);
+  if (vote) {
+    const ratingSpan = document.createElement('span');
+    ratingSpan.className = 'meta-rating';
+    ratingSpan.append(createStarIcon(), document.createTextNode(vote.toFixed(1)));
+    ratingSpan.setAttribute('aria-label', `Rating TMDB ${vote.toFixed(1)}`);
+    el.meta.append(ratingSpan);
+  }
+
+  add(yearOf(m), 'meta-item');
+  if (detail?.runtime) add(`${detail.runtime} menit`, 'meta-item');
+
+  const genreNames = (detail?.genres?.length
+    ? detail.genres.map((g) => g.name)
+    : (m.genre_ids || []).map((gid) => GENRE_MAP.get(gid)).filter(Boolean)
+  ).slice(0, 3);
+  if (genreNames.length) add(genreNames.join(', '), 'meta-genres');
+
+  if (detail?.status === 'Released') {
+    add('RILIS', 'meta-status');
+  }
 }
 
 async function getDetail(id) {
@@ -185,8 +261,10 @@ async function select(i, byUser, centerCard = true) {
   state.index = i;
   el.rail.querySelectorAll('.card').forEach((c) =>
     c.setAttribute('aria-current', String(Number(c.dataset.i) === i)));
+  el.dots?.querySelectorAll('.hero-dot').forEach((d) =>
+    d.setAttribute('aria-current', String(Number(d.dataset.i) === i)));
 
-  if (centerCard) {
+  if (centerCard && !state.isDefaultHome) {
     const card = el.rail.querySelector(`[data-i="${i}"]`);
     if (card) {
       const left = card.getBoundingClientRect().left - el.rail.getBoundingClientRect().left;
@@ -217,30 +295,42 @@ function restartTimer() {
   if (reduceMotion.matches || state.list.length < 2) return;
   if (localStorage.getItem('moviefinder_autorotate') === 'off') return;
   state.timer = setInterval(() => {
-    if (document.hidden || el.rail.matches(':hover') || $('.stage')?.matches(':focus-within')) return;
+    const drawerOpen = $('#drawer')?.classList.contains('open');
+    const searchFocused = $('#search-form')?.matches(':focus-within');
+    const railHovered = !state.isDefaultHome && el.rail.matches(':hover');
+    const dotsHovered = state.isDefaultHome && el.dots?.matches(':hover');
+    if (document.hidden || drawerOpen || searchFocused || railHovered || dotsHovered) return;
     select((state.index + 1) % state.list.length, false);
   }, ROTATE_MS);
 }
 
-async function show(loader, title) {
+async function show(loader, title, { limit = 20 } = {}) {
   const request = ++state.request;
   ++state.token;
   clearInterval(state.timer);
   state.list = [];
   el.open.disabled = true;
+  if (el.badge) el.badge.hidden = true;
   el.title.textContent = 'Memuat film...';
   el.text.textContent = '';
   el.meta.replaceChildren();
   el.shelfTitle.textContent = title;
   el.rail.replaceChildren();
+  el.dots?.replaceChildren();
+  updateHeroMode();
   el.rail.setAttribute('aria-busy', 'true');
 
   try {
     const data = await loader();
     if (request !== state.request) return [];
-    state.list = (data.results || []).filter((m) => m.poster_path || m.backdrop_path).slice(0, 20);
+    state.list = (data.results || []).filter((m) => m.poster_path || m.backdrop_path).slice(0, limit);
     if (!state.list.length) el.title.textContent = 'Film tidak ditemukan';
-    renderRail();
+    if (state.isDefaultHome) {
+      renderDots();
+    } else {
+      renderRail();
+    }
+    updateHeroMode();
     if (state.list.length) select(0, true);
     return state.list;
   } catch {
@@ -434,23 +524,26 @@ function updateFavButton(movieId) {
 
 function showTrending() {
   state.isDefaultHome = true;
+  updateHeroMode();
   updateHomeCollectionsVisibility();
-  const trendingPromise = show(() => fetchTrendingMoviesAPI(), 'Trending');
+  const trendingPromise = show(() => fetchTrendingMoviesAPI(), 'Trending', { limit: CAROUSEL_MAX });
   loadHomeSections(trendingPromise);
 }
 
 function showGenre(id, name) {
   state.isDefaultHome = false;
+  updateHeroMode();
   updateHomeCollectionsVisibility();
-  show(() => fetchMoviesByGenreAPI(id), `Genre: ${name}`);
+  show(() => fetchMoviesByGenreAPI(id), `Genre: ${name}`, { limit: 20 });
   $('#shelf')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
 function handleSearch(query) {
   if (!query) return showTrending();
   state.isDefaultHome = false;
+  updateHeroMode();
   updateHomeCollectionsVisibility();
-  show(() => apiRequest(`/movies/search?q=${encodeURIComponent(query)}`), `Hasil untuk "${query}"`);
+  show(() => apiRequest(`/movies/search?q=${encodeURIComponent(query)}`), `Hasil untuk "${query}"`, { limit: 20 });
   $('#shelf')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
@@ -486,6 +579,59 @@ document.addEventListener('DOMContentLoaded', () => {
     el.rail.querySelector(`[data-i="${index}"]`)?.focus({ preventScroll: true });
     select(index, true);
   });
+
+  // Navigasi keyboard pada indikator dots carousel
+  el.dots?.addEventListener('keydown', (e) => {
+    if (!state.isDefaultHome || state.list.length < 2) return;
+    const len = state.list.length;
+    let nextIndex = null;
+    if (e.key === 'ArrowRight') nextIndex = (state.index + 1) % len;
+    else if (e.key === 'ArrowLeft') nextIndex = (state.index - 1 + len) % len;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = len - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    select(nextIndex, true, false);
+    el.dots.querySelector(`[data-i="${nextIndex}"]`)?.focus({ preventScroll: true });
+  });
+
+  // Navigasi keyboard ArrowLeft/ArrowRight pada area hero carousel
+  el.hero?.addEventListener('keydown', (e) => {
+    if (!state.isDefaultHome || state.list.length < 2 || e.target.closest('#hero-dots')) return;
+    const direction = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!direction) return;
+    e.preventDefault();
+    const len = state.list.length;
+    select((state.index + direction + len) % len, true, false);
+  });
+
+  // Navigasi geser (touch swipe) ringan di area hero carousel
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeActive = false;
+
+  el.main?.addEventListener('touchstart', (e) => {
+    if (!state.isDefaultHome || state.list.length < 2 || e.touches.length !== 1) return;
+    if (e.target.closest('#shelf, .rail, header')) return;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeActive = true;
+  }, { passive: true });
+
+  el.main?.addEventListener('touchend', (e) => {
+    if (!swipeActive || !e.changedTouches.length) return;
+    swipeActive = false;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+    const len = state.list.length;
+    const direction = dx < 0 ? 1 : -1;
+    select((state.index + direction + len) % len, true, false);
+  }, { passive: true });
+
+  el.main?.addEventListener('touchcancel', () => {
+    swipeActive = false;
+  }, { passive: true });
 
   reduceMotion.addEventListener('change', restartTimer);
 
