@@ -41,21 +41,59 @@ export function initGlobalNavbar({ onSearch, onGenreClick } = {}) {
   function highlightActiveLinks() {
     const currentPath = location.pathname.toLowerCase();
     const currentHash = location.hash;
+    const isHomePage = currentPath === '/' || currentPath.endsWith('/') || currentPath.endsWith('/index.html') || currentPath === 'index.html';
 
-    document.querySelectorAll('.site-nav a').forEach((link) => {
-      const href = link.getAttribute('href');
-      const isHome = (href === './' || href === '/') && (currentPath.endsWith('index.html') || currentPath.endsWith('/')) && !currentHash;
-      const isCurrentHash = currentHash && href.includes(currentHash);
-      const isCurrentPage = href.includes('library.html') && currentPath.includes('library.html');
+    document.querySelectorAll('.site-nav .nav-link').forEach((item) => {
+      const href = item.getAttribute('href');
+      if (!href) {
+        item.removeAttribute('aria-current');
+        return;
+      }
+
+      const isHomeLink = href === './' || href === '/' || href === './index.html';
+      const isHome = isHomeLink && isHomePage && !currentHash;
+      const isCurrentHash = Boolean(currentHash && href.includes(currentHash));
+      const isCurrentPage =
+        (href.includes('library.html') && currentPath.includes('library.html')) ||
+        (href.includes('movies.html') && currentPath.includes('movies.html')) ||
+        (href.includes('series.html') && currentPath.includes('series.html'));
 
       if (isHome || isCurrentHash || isCurrentPage) {
-        link.setAttribute('aria-current', 'page');
+        item.setAttribute('aria-current', 'page');
       } else {
-        link.removeAttribute('aria-current');
+        item.removeAttribute('aria-current');
       }
     });
   }
 
   window.addEventListener('hashchange', highlightActiveLinks);
   highlightActiveLinks();
+
+  // 5. Handler ringan untuk item navigasi placeholder (Movies / Series)
+  let toastTimer = null;
+  function showNavToast(message) {
+    let toast = document.getElementById('nav-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'nav-toast';
+      toast.className = 'nav-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.append(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+
+  document.querySelectorAll('.site-nav .nav-placeholder').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const label = btn.textContent.trim() || btn.dataset.nav || 'Ini';
+      showNavToast(`Halaman ${label} segera hadir`);
+    });
+  });
 }
