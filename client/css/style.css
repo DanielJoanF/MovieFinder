@@ -74,15 +74,17 @@ img {
   inset: 0;
   z-index: 0;
   background-color: var(--bg);
+  overflow: hidden;
 }
 
 .bg {
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 20%;
+  background-position: center top;
+  transform-origin: center top;
   opacity: 0;
-  transform: scale(1.04);
+  transform: scale(1);
   transition: opacity 1.2s ease;
 }
 
@@ -93,11 +95,11 @@ img {
 
 @keyframes drift {
   from {
-    transform: scale(1.04);
+    transform: scale(1);
   }
 
   to {
-    transform: scale(1.12);
+    transform: scale(1.06);
   }
 }
 
@@ -121,8 +123,8 @@ img {
       rgb(9 11 14 / 6%) 100%
     ),
     linear-gradient(180deg,
-      rgb(9 11 14 / 45%) 0%,
-      transparent 24%,
+      rgb(9 11 14 / 30%) 0%,
+      transparent 22%,
       transparent 58%,
       rgb(20 22 33 / 78%) 86%,
       #141621 100%
@@ -949,15 +951,14 @@ body.plain > .page {
   );
 
   background: linear-gradient(
-    90deg,
-    rgba(10, 10, 12, 0.65) 0%,
-    rgba(15, 10, 12, 0.48) 50%,
-    rgba(25, 10, 12, 0.30) 100%
+    180deg,
+    rgba(9, 11, 14, 0.16) 0%,
+    rgba(9, 11, 14, 0.0) 100%
   );
 
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 0;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 /* Logo Film Urang */
@@ -1269,7 +1270,7 @@ body.plain > .page {
 @media (max-width: 640px) {
   .bg {
     background-size: cover;
-    background-position: center 20%;
+    background-position: center top;
   }
 
   .veil {
