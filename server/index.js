@@ -8,7 +8,12 @@ import {
   getTrendingMovies,
   getMovieDetails,
   getGenreList,
-  getMovieByGenre
+  getMovieByGenre,
+  getMovieCredits,
+  getMovieRecommendations,
+  getPopularMovies,
+  getTopRatedMovies,
+  getLatestMovie
 } from './tmdb.js';
 
 dotenv.config();
@@ -46,6 +51,61 @@ app.get('/api/movies/search', async (req, res) => {
 app.get('/api/movies/trending', async (req, res) => {
   try {
     const data = await getTrendingMovies();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 3b. Popular movies (route statis sebelum /api/movies/:id)
+app.get('/api/movies/popular', async (req, res) => {
+  const page = req.query.page || 1;
+  try {
+    const data = await getPopularMovies(page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 3c. Top rated movies (route statis sebelum /api/movies/:id)
+app.get('/api/movies/top_rated', async (req, res) => {
+  const page = req.query.page || 1;
+  try {
+    const data = await getTopRatedMovies(page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 3d. Latest movie (route statis sebelum /api/movies/:id)
+app.get('/api/movies/latest', async (req, res) => {
+  try {
+    const data = await getLatestMovie();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 4a. Movie credits
+app.get('/api/movies/:id/credits', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const data = await getMovieCredits(id);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 4b. Movie recommendations
+app.get('/api/movies/:id/recommendations', async (req, res) => {
+  const { id } = req.params;
+  const page = req.query.page || 1;
+  try {
+    const data = await getMovieRecommendations(id, page);
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: error.message });

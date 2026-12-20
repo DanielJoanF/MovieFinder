@@ -2,7 +2,7 @@ import { addToHistory, toggleWatchLater, isWatchLater } from '../services/db.js'
 import { TMDB_IMG_BASE } from '../constants/genres.js';
 import { $ } from '../utils/dom.js';
 import { initGlobalNavbar } from '../components/navbar.js';
-import { apiRequest } from '../api/movies.js';
+import { apiRequest, fetchMovieCreditsAPI } from '../api/movies.js';
 
 const id = new URLSearchParams(location.search).get('id');
 
@@ -66,6 +66,107 @@ function showTrailer(movie, allowAutoplay = true) {
   }
 }
 
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function createCastPlaceholder(name) {
+  const placeholder = document.createElement('span');
+  placeholder.className = 'cast-placeholder';
+  placeholder.setAttribute('aria-hidden', 'true');
+  placeholder.textContent = getInitials(name);
+  return placeholder;
+}
+
+function renderCredits(credits) {
+  const section = $('#credits-section');
+  const crewEl = $('#crew-list');
+  const castEl = $('#cast-rail');
+  if (!section || !crewEl || !castEl) return;
+
+  const crew = Array.isArray(credits?.crew) ? credits.crew : [];
+  const cast = Array.isArray(credits?.cast) ? credits.cast.slice(0, 14) : [];
+
+  const uniqueNames = (jobs) => {
+    const seen = new Set();
+    const names = [];
+    for (const member of crew) {
+      if (!member?.name || !jobs.includes(member.job)) continue;
+      if (seen.has(member.name)) continue;
+      seen.add(member.name);
+      names.push(member.name);
+    }
+    return names;
+  };
+
+  const crewGroups = [
+    { role: 'Sutradara', names: uniqueNames(['Director']) },
+    { role: 'Penulis', names: uniqueNames(['Writer', 'Screenplay', 'Story']) }
+  ].filter((group) => group.names.length > 0);
+
+  crewEl.replaceChildren();
+  if (crewGroups.length > 0) {
+    crewGroups.forEach((group) => {
+      const item = document.createElement('div');
+      item.className = 'crew-item';
+
+      const roleSpan = document.createElement('span');
+      roleSpan.className = 'crew-role';
+      roleSpan.textContent = group.role;
+
+      const namesSpan = document.createElement('span');
+      namesSpan.className = 'crew-names';
+      namesSpan.textContent = group.names.join(', ');
+
+      item.append(roleSpan, namesSpan);
+      crewEl.append(item);
+    });
+    crewEl.hidden = false;
+  } else {
+    crewEl.hidden = true;
+  }
+
+  castEl.replaceChildren();
+  cast.forEach((actor) => {
+    const card = document.createElement('article');
+    card.className = 'cast-card';
+    card.setAttribute('role', 'listitem');
+
+    const photoWrap = document.createElement('div');
+    photoWrap.className = 'cast-photo';
+
+    const actorName = actor?.name || 'Tidak diketahui';
+    if (actor?.profile_path) {
+      const img = document.createElement('img');
+      img.src = `${TMDB_IMG_BASE}/w185${actor.profile_path}`;
+      img.alt = actorName;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        photoWrap.replaceChildren(createCastPlaceholder(actorName));
+      };
+      photoWrap.append(img);
+    } else {
+      photoWrap.append(createCastPlaceholder(actorName));
+    }
+
+    const nameEl = document.createElement('p');
+    nameEl.className = 'cast-name';
+    nameEl.textContent = actorName;
+
+    const charEl = document.createElement('p');
+    charEl.className = 'cast-character';
+    charEl.textContent = actor?.character || '';
+
+    card.append(photoWrap, nameEl, charEl);
+    castEl.append(card);
+  });
+
+  section.hidden = crewGroups.length === 0 && cast.length === 0;
+}
+
 async function loadDetail() {
   initGlobalNavbar();
 
@@ -79,7 +180,12 @@ async function loadDetail() {
 
   try {
     if (!/^\d+$/.test(id || '')) throw new Error('Invalid Movie ID');
-    const movie = await apiRequest(`/movies/${id}`);
+    const [movieResult, creditsResult] = await Promise.allSettled([
+      apiRequest(`/movies/${id}`),
+      fetchMovieCreditsAPI(id)
+    ]);
+    if (movieResult.status === 'rejected') throw movieResult.reason;
+    const movie = movieResult.value;
 
     document.title = `${movie.title} · FilmUrang`;
     $('#title').textContent = movie.title;
@@ -171,6 +277,12 @@ async function loadDetail() {
       const playBtn = $('#play');
       playBtn.disabled = false;
       playBtn.onclick = openPlayer;
+    }
+
+    if (creditsResult.status === 'fulfilled' && creditsResult.value) {
+      renderCredits(creditsResult.value);
+    } else if (creditsResult.status === 'rejected') {
+      console.warn('Gagal memuat data pemeran & kru:', creditsResult.reason);
     }
 
     if (new URLSearchParams(location.search).get('play') === '1') {

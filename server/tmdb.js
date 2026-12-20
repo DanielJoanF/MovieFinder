@@ -57,3 +57,43 @@ export async function getMovieByGenre(genreId, page = 1) {
   if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
   return res.json();
 }
+
+export async function getMovieCredits(id) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/movie/${encodeURIComponent(id)}/credits?language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getMovieRecommendations(id, page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/movie/${encodeURIComponent(id)}/recommendations?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getPopularMovies(page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/movie/popular?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getTopRatedMovies(page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/movie/top_rated?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getLatestMovie() {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/movie/latest`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}

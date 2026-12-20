@@ -30,3 +30,23 @@ export async function fetchGenresAPI() {
 export async function fetchMoviesByGenreAPI(genreId) {
   return apiRequest(`/genres/${genreId}/movies`);
 }
+
+export async function fetchMovieCreditsAPI(id) {
+  return apiRequest(`/movies/${encodeURIComponent(id)}/credits`);
+}
+
+export async function fetchMovieRecommendationsAPI(id) {
+  return apiRequest(`/movies/${encodeURIComponent(id)}/recommendations`);
+}
+
+export async function fetchPopularMoviesAPI() {
+  return apiRequest('/movies/popular');
+}
+
+export async function fetchTopRatedMoviesAPI() {
+  return apiRequest('/movies/top_rated');
+}
+
+export async function fetchLatestMovieAPI() {
+  return apiRequest('/movies/latest');
+}

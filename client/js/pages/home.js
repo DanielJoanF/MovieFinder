@@ -1,8 +1,15 @@
-import { toggleFavorite, isFavorite } from '../services/db.js';
+import { toggleFavorite, isFavorite, getHistory, getFavorites } from '../services/db.js';
 import { TMDB_IMG_BASE, GENRES } from '../constants/genres.js';
 import { $, yearOf, nameOf } from '../utils/dom.js';
 import { initGlobalNavbar } from '../components/navbar.js';
-import { apiRequest, fetchMoviesByGenreAPI } from '../api/movies.js';
+import {
+  apiRequest,
+  fetchMoviesByGenreAPI,
+  fetchTrendingMoviesAPI,
+  fetchMovieRecommendationsAPI,
+  fetchPopularMoviesAPI,
+  fetchTopRatedMoviesAPI
+} from '../api/movies.js';
 
 const ROTATE_MS = 9000;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,6 +24,14 @@ const el = {
   fav: $('#hero-fav'),
   root: document.documentElement,
   layers: [$('#bg-a'), $('#bg-b')],
+  homeCollections: $('#home-collections'),
+  recommendationsSection: $('#recommendations-section'),
+  recommendationsTitle: $('#recommendations-title'),
+  recommendationsRail: $('#recommendations-rail'),
+  popularSection: $('#popular-section'),
+  popularRail: $('#popular-rail'),
+  topRatedSection: $('#top-rated-section'),
+  topRatedRail: $('#top-rated-rail'),
 };
 
 const state = {
@@ -26,7 +41,11 @@ const state = {
   token: 0,
   timer: null,
   details: new Map(),
-  request: 0
+  request: 0,
+  homeSectionsLoaded: false,
+  homeSectionsLoading: false,
+  hasHomeSections: false,
+  isDefaultHome: true
 };
 
 function loadImage(src, cors = false) {
@@ -218,17 +237,191 @@ async function show(loader, title) {
 
   try {
     const data = await loader();
-    if (request !== state.request) return;
+    if (request !== state.request) return [];
     state.list = (data.results || []).filter((m) => m.poster_path || m.backdrop_path).slice(0, 20);
     if (!state.list.length) el.title.textContent = 'Film tidak ditemukan';
     renderRail();
     if (state.list.length) select(0, true);
+    return state.list;
   } catch {
-    if (request !== state.request) return;
+    if (request !== state.request) return [];
     el.title.textContent = 'Daftar film gagal dimuat';
     el.text.textContent = 'Coba cari lagi atau muat ulang halaman.';
+    return [];
   } finally {
     if (request === state.request) el.rail.removeAttribute('aria-busy');
+  }
+}
+
+function createPosterPlaceholder(title) {
+  const placeholder = document.createElement('span');
+  placeholder.className = 'poster-placeholder';
+  placeholder.setAttribute('aria-hidden', 'true');
+  placeholder.textContent = title ? title.slice(0, 1).toUpperCase() : '?';
+  return placeholder;
+}
+
+function createMovieCard(movie, { showRating = false } = {}) {
+  const title = nameOf(movie) || 'Tanpa Judul';
+  const year = yearOf(movie);
+
+  const link = document.createElement('a');
+  link.href = `./detail.html?id=${encodeURIComponent(movie.id)}`;
+  link.className = 'card';
+
+  const poster = document.createElement('span');
+  poster.className = 'poster';
+
+  const imgPath = movie.poster_path || movie.backdrop_path;
+  if (imgPath) {
+    const img = document.createElement('img');
+    img.src = `${TMDB_IMG_BASE}/w342${imgPath}`;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = () => {
+      img.remove();
+      if (!poster.querySelector('.poster-placeholder')) {
+        poster.prepend(createPosterPlaceholder(title));
+      }
+    };
+    poster.append(img);
+  } else {
+    poster.append(createPosterPlaceholder(title));
+  }
+
+  if (showRating && typeof movie.vote_average === 'number' && movie.vote_average > 0) {
+    const rating = document.createElement('span');
+    rating.className = 'rating-badge';
+    rating.textContent = `★ ${movie.vote_average.toFixed(1)}`;
+    rating.setAttribute('aria-label', `Rating TMDB ${movie.vote_average.toFixed(1)}`);
+    poster.append(rating);
+  }
+
+  if (year) {
+    const yearEl = document.createElement('span');
+    yearEl.className = 'year';
+    yearEl.textContent = year;
+    poster.append(yearEl);
+  }
+
+  const titleEl = document.createElement('span');
+  titleEl.className = 'card-title';
+  titleEl.textContent = title;
+
+  link.append(poster, titleEl);
+  const ratingText = showRating && movie.vote_average > 0 ? `Rating ${movie.vote_average.toFixed(1)}` : '';
+  link.setAttribute('aria-label', [title, year, ratingText].filter(Boolean).join(' '));
+  return link;
+}
+
+function renderShelfRail(sectionEl, railEl, movies, options = {}) {
+  if (!sectionEl || !railEl) return false;
+  const items = (movies || [])
+    .filter((m) => m?.id && (m.poster_path || m.backdrop_path))
+    .slice(0, 20);
+
+  if (!items.length) {
+    railEl.replaceChildren();
+    sectionEl.hidden = true;
+    return false;
+  }
+
+  railEl.replaceChildren(...items.map((movie) => createMovieCard(movie, options)));
+  sectionEl.hidden = false;
+  return true;
+}
+
+function updateHomeCollectionsVisibility() {
+  if (!el.homeCollections) return;
+  el.homeCollections.hidden = !state.isDefaultHome || !state.hasHomeSections;
+}
+
+async function fetchRecommendationsWithFallback(trendingListPromise) {
+  const historyMovie = getHistory()[0];
+  if (historyMovie?.id) {
+    const data = await fetchMovieRecommendationsAPI(historyMovie.id);
+    return { data, source: 'history', seed: historyMovie };
+  }
+
+  const favoriteMovie = getFavorites()[0];
+  if (favoriteMovie?.id) {
+    const data = await fetchMovieRecommendationsAPI(favoriteMovie.id);
+    return { data, source: 'favorite', seed: favoriteMovie };
+  }
+
+  let trendingList = [];
+  if (trendingListPromise) {
+    trendingList = await trendingListPromise;
+  } else {
+    const trendingData = await fetchTrendingMoviesAPI();
+    trendingList = (trendingData.results || []).filter((m) => m.poster_path || m.backdrop_path);
+  }
+
+  const fallbackMovie = trendingList?.[0];
+  if (!fallbackMovie?.id) {
+    return { data: { results: [] }, source: 'trending', seed: null };
+  }
+
+  const data = await fetchMovieRecommendationsAPI(fallbackMovie.id);
+  return { data, source: 'trending', seed: fallbackMovie };
+}
+
+async function loadHomeSections(trendingListPromise = null) {
+  if (state.homeSectionsLoaded || state.homeSectionsLoading) {
+    updateHomeCollectionsVisibility();
+    return;
+  }
+
+  state.homeSectionsLoading = true;
+  try {
+    const [recRes, popRes, topRes] = await Promise.allSettled([
+      fetchRecommendationsWithFallback(trendingListPromise),
+      fetchPopularMoviesAPI(),
+      fetchTopRatedMoviesAPI()
+    ]);
+
+    let visibleCount = 0;
+
+    if (recRes.status === 'fulfilled' && recRes.value) {
+      const { data, source, seed } = recRes.value;
+      const seedTitle = nameOf(seed);
+      if (el.recommendationsTitle) {
+        if (source === 'history' && seedTitle) {
+          el.recommendationsTitle.textContent = `Karena kamu menonton ${seedTitle}`;
+        } else if (source === 'favorite' && seedTitle) {
+          el.recommendationsTitle.textContent = `Karena kamu menyukai ${seedTitle}`;
+        } else {
+          el.recommendationsTitle.textContent = 'Rekomendasi untukmu';
+        }
+      }
+      if (renderShelfRail(el.recommendationsSection, el.recommendationsRail, data?.results)) {
+        visibleCount++;
+      }
+    } else if (el.recommendationsSection) {
+      el.recommendationsSection.hidden = true;
+    }
+
+    if (popRes.status === 'fulfilled') {
+      if (renderShelfRail(el.popularSection, el.popularRail, popRes.value?.results)) {
+        visibleCount++;
+      }
+    } else if (el.popularSection) {
+      el.popularSection.hidden = true;
+    }
+
+    if (topRes.status === 'fulfilled') {
+      if (renderShelfRail(el.topRatedSection, el.topRatedRail, topRes.value?.results, { showRating: true })) {
+        visibleCount++;
+      }
+    } else if (el.topRatedSection) {
+      el.topRatedSection.hidden = true;
+    }
+
+    state.hasHomeSections = visibleCount > 0;
+    state.homeSectionsLoaded = true;
+    updateHomeCollectionsVisibility();
+  } finally {
+    state.homeSectionsLoading = false;
   }
 }
 
@@ -239,14 +432,26 @@ function updateFavButton(movieId) {
   el.fav.classList.toggle('active', isFav);
 }
 
+function showTrending() {
+  state.isDefaultHome = true;
+  updateHomeCollectionsVisibility();
+  const trendingPromise = show(() => fetchTrendingMoviesAPI(), 'Trending');
+  loadHomeSections(trendingPromise);
+}
+
 function showGenre(id, name) {
+  state.isDefaultHome = false;
+  updateHomeCollectionsVisibility();
   show(() => fetchMoviesByGenreAPI(id), `Genre: ${name}`);
   $('#shelf')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
 function handleSearch(query) {
-  if (!query) return show(() => apiRequest('/movies/trending'), 'Trending');
+  if (!query) return showTrending();
+  state.isDefaultHome = false;
+  updateHomeCollectionsVisibility();
   show(() => apiRequest(`/movies/search?q=${encodeURIComponent(query)}`), `Hasil untuk "${query}"`);
+  $('#shelf')?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
 // Inisialisasi Aplikasi Halaman Utama
@@ -296,6 +501,6 @@ document.addEventListener('DOMContentLoaded', () => {
   } else if (genreHit) {
     showGenre(genreHit[0], genreHit[1]);
   } else {
-    show(() => apiRequest('/movies/trending'), 'Trending');
+    showTrending();
   }
 });
