@@ -1037,6 +1037,15 @@ body.plain > .page {
   border-top: 1px solid #ffffff12;
 }
 
+.home-shelf .rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.home-shelf .rail::-webkit-scrollbar {
+  display: none;
+}
+
 .home-shelf .poster {
   display: grid;
   place-items: center;
