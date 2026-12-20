@@ -41,13 +41,13 @@
         </svg>
         <span>Movies</span>
       </button>
-      <button type="button" class="nav-link nav-placeholder" data-nav="series">
+      <a class="nav-link" href="./series.html">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="7" width="20" height="13" rx="2" />
           <path d="M17 2l-5 5-5-5" />
         </svg>
         <span>Series</span>
-      </button>
+      </a>
     </nav>
     <div class="header-right">
       <form id="search-form" role="search">
@@ -98,6 +98,14 @@
       </div>
     </section>
 
+    <section id="episodes-section" class="episodes-section" hidden aria-labelledby="episodes-heading">
+      <div class="episodes-head">
+        <h2 id="episodes-heading">Episode</h2>
+        <select id="season-select" class="season-select" aria-label="Pilih Season"></select>
+      </div>
+      <div id="episode-list" class="episode-list" role="list"></div>
+    </section>
+
     <section id="credits-section" class="credits-section" hidden aria-labelledby="credits-title">
       <h2 id="credits-title">Pemeran &amp; Kru</h2>
       <div id="crew-list" class="crew-list" hidden></div>
@@ -108,6 +116,10 @@
     <div class="player-topbar">
       <h2 id="player-title">Pemutar film</h2>
       <div class="player-controls">
+        <div id="player-tv-controls" class="player-tv-controls" hidden>
+          <select id="player-season-select" class="player-select" aria-label="Pilih Season"></select>
+          <select id="player-episode-select" class="player-select" aria-label="Pilih Episode"></select>
+        </div>
         <div id="server-buttons" class="server-buttons" role="group" aria-label="Pilih server pemutar"></div>
         <button type="button" id="player-close" class="btn btn-quiet">Tutup</button>
       </div>

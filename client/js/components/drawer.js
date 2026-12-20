@@ -6,7 +6,7 @@ import { $ } from '../utils/dom.js';
  * @param {Object} [options]
  * @param {Function} [options.onGenreClick] - Custom handler saat genre diklik
  */
-export function initDrawer({ onGenreClick } = {}) {
+export function initDrawer({ onGenreClick, genres = GENRES, genreBaseHref = './' } = {}) {
   const drawer = $('#drawer');
   const scrim = $('#scrim');
   const menuBtn = $('#menu-btn');
@@ -44,7 +44,7 @@ export function initDrawer({ onGenreClick } = {}) {
 
   // Render daftar genre jika elemen tersedia dan masih kosong
   if (genreList && genreList.children.length === 0) {
-    GENRES.forEach(([id, name]) => {
+    genres.forEach(([id, name]) => {
       if (onGenreClick) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -56,7 +56,7 @@ export function initDrawer({ onGenreClick } = {}) {
         genreList.append(b);
       } else {
         const a = document.createElement('a');
-        a.href = `./?genre=${id}`;
+        a.href = `${genreBaseHref}?genre=${id}`;
         a.textContent = name;
         genreList.append(a);
       }

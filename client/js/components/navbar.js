@@ -7,12 +7,12 @@ import { initDrawer } from './drawer.js';
  * @param {Function} [options.onSearch] - Custom search handler untuk halaman beranda
  * @param {Function} [options.onGenreClick] - Custom genre click handler
  */
-export function initGlobalNavbar({ onSearch, onGenreClick } = {}) {
+export function initGlobalNavbar({ onSearch, onGenreClick, genres, genreBaseHref } = {}) {
   // 1. Inisialisasi ukuran responsif header
   initHeaderSize();
 
   // 2. Inisialisasi menu drawer samping
-  initDrawer({ onGenreClick });
+  initDrawer({ onGenreClick, genres, genreBaseHref });
 
   // 3. Tangani form pencarian
   const searchForm = $('#search-form');
@@ -41,7 +41,8 @@ export function initGlobalNavbar({ onSearch, onGenreClick } = {}) {
   function highlightActiveLinks() {
     const currentPath = location.pathname.toLowerCase();
     const currentHash = location.hash;
-    const isHomePage = currentPath === '/' || currentPath.endsWith('/') || currentPath.endsWith('/index.html') || currentPath === 'index.html';
+    const isSeriesPage = currentPath.endsWith('/series.html') || currentPath === 'series.html' || currentPath.endsWith('/series');
+    const isHomePage = !isSeriesPage && (currentPath === '/' || currentPath.endsWith('/') || currentPath.endsWith('/index.html') || currentPath === 'index.html');
 
     document.querySelectorAll('.site-nav .nav-link').forEach((item) => {
       const href = item.getAttribute('href');
@@ -56,7 +57,7 @@ export function initGlobalNavbar({ onSearch, onGenreClick } = {}) {
       const isCurrentPage =
         (href.includes('library.html') && currentPath.includes('library.html')) ||
         (href.includes('movies.html') && currentPath.includes('movies.html')) ||
-        (href.includes('series.html') && currentPath.includes('series.html'));
+        (href.includes('series.html') && isSeriesPage);
 
       if (isHome || isCurrentHash || isCurrentPage) {
         item.setAttribute('aria-current', 'page');

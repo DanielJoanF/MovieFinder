@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Series · Film Urang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/menu.css" />
+</head>
+
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="bg" id="bg-a"></div>
+    <div class="bg" id="bg-b"></div>
+    <div class="tint"></div>
+    <div class="veil"></div>
+  </div>
+
+  <div class="stage">
+    <header class="bar wrap">
+      <button type="button" id="menu-btn" class="menu-btn" aria-label="Buka menu" aria-expanded="false"
+        aria-controls="drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+      </button>
+      <a class="brand" href="./" aria-label="Film Urang">
+        <img
+          src="/images/film-urang-logo.webp"
+          alt="Film Urang"
+          class="brand-logo"
+        >
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="./">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Beranda</span>
+        </a>
+        <button type="button" class="nav-link nav-placeholder" data-nav="movies">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M7 4v16M17 4v16M2 8h5M2 12h20M2 16h5M17 8h5M17 16h5" />
+          </svg>
+          <span>Movies</span>
+        </button>
+        <a class="nav-link" href="./series.html">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="13" rx="2" />
+            <path d="M17 2l-5 5-5-5" />
+          </svg>
+          <span>Series</span>
+        </a>
+      </nav>
+
+      <div class="header-right">
+        <form id="search-form" role="search">
+          <label class="sr" for="search-input">Cari serial TV</label>
+          <input type="search" id="search-input" placeholder="Cari serial TV favoritmu" autocomplete="off" />
+          <button type="submit" class="btn btn-quiet">Cari</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="wrap main mode-carousel" id="home-main">
+      <section class="hero" id="hero" aria-live="polite">
+        <span class="hero-badge" id="hero-badge" hidden>SERIAL TV</span>
+        <h1 class="hero-title" id="hero-title">Memuat serial...</h1>
+        <div class="meta" id="hero-meta"></div>
+        <p class="hero-text" id="hero-text"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-watch" id="hero-open" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.2-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z" fill="currentColor" />
+            </svg>
+            <span>Tonton</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="hero-fav">Favorit</button>
+        </div>
+        <div class="hero-dots" id="hero-dots" role="group" aria-label="Indikator carousel serial trending" hidden></div>
+        <noscript>
+          <p class="hero-text">Halaman ini membutuhkan JavaScript untuk memuat daftar serial TV.</p>
+        </noscript>
+      </section>
+
+      <section id="shelf" class="shelf" aria-labelledby="shelf-title" hidden>
+        <h2 id="shelf-title">Serial Trending</h2>
+        <div class="rail" id="rail"></div>
+      </section>
+    </main>
+
+    <div class="collections-wrap" id="home-collections" hidden>
+      <div class="wrap collections">
+        <section id="recommendations-section" class="shelf home-shelf" hidden aria-labelledby="recommendations-title">
+          <h2 id="recommendations-title">Rekomendasi untukmu</h2>
+          <div class="rail" id="recommendations-rail"></div>
+        </section>
+
+        <section id="popular-section" class="shelf home-shelf" hidden aria-labelledby="popular-title">
+          <h2 id="popular-title">Populer</h2>
+          <div class="rail" id="popular-rail"></div>
+        </section>
+
+        <section id="top-rated-section" class="shelf home-shelf" hidden aria-labelledby="top-rated-title">
+          <h2 id="top-rated-title">Rating Tertinggi</h2>
+          <div class="rail" id="top-rated-rail"></div>
+        </section>
+
+        <section id="on-the-air-section" class="shelf home-shelf" hidden aria-labelledby="on-the-air-title">
+          <h2 id="on-the-air-title">Sedang Tayang</h2>
+          <div class="rail" id="on-the-air-rail"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-col footer-brand-group">
+          <a class="brand footer-brand" href="./">Film Urang</a>
+          <p class="footer-copy">
+            Temukan film dan serial TV, lihat trailer, dan simpan pilihan tontonanmu untuk ditonton nanti.
+          </p>
+        </div>
+
+        <div class="footer-col footer-meta">
+          <h2 class="footer-heading">Kredit</h2>
+          <p>Dikembangkan oleh <strong>Tim OPM</strong></p>
+          <p>Didukung oleh <strong>SisiGelap Inc.</strong></p>
+          <p class="footer-tmdb">
+            Data film &amp; poster oleh <strong>TMDB</strong>. Produk ini menggunakan TMDB API tetapi tidak didukung atau disertifikasi oleh TMDB.
+          </p>
+        </div>
+      </div>
+
+      <div class="wrap footer-bottom">
+        <p>&copy; 2026 FilmUrang. Semua hak cipta dilindungi SisiGelap Inc.</p>
+      </div>
+    </footer>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Menu" inert>
+    <div class="drawer-head">
+      <span class="brand">FilmUrang</span>
+      <button type="button" id="menu-close" class="menu-btn" aria-label="Tutup menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+        </svg>
+      </button>
+    </div>
+    <nav>
+      <details class="d-group" open>
+        <summary>Library</summary>
+        <a class="d-item" href="./library.html?tab=riwayat">Riwayat tontonan</a>
+        <a href="./library.html?tab=favorit">Favorit</a>
+        <a href="./library.html?tab=watch-later">Watch later</a>
+      </details>
+      <a class="d-item" href="./about.html">About</a>
+      <details class="d-group">
+        <summary>Genre TV</summary>
+        <div id="genre-list"></div>
+      </details>
+    </nav>
+  </aside>
+
+  <script type="module" src="./js/pages/series.js"></script>
+</body>
+
+</html>

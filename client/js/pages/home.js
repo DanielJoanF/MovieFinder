@@ -427,13 +427,13 @@ function updateHomeCollectionsVisibility() {
 }
 
 async function fetchRecommendationsWithFallback(trendingListPromise) {
-  const historyMovie = getHistory()[0];
+  const historyMovie = getHistory().find((m) => (m.media_type || 'movie') === 'movie');
   if (historyMovie?.id) {
     const data = await fetchMovieRecommendationsAPI(historyMovie.id);
     return { data, source: 'history', seed: historyMovie };
   }
 
-  const favoriteMovie = getFavorites()[0];
+  const favoriteMovie = getFavorites().find((m) => (m.media_type || 'movie') === 'movie');
   if (favoriteMovie?.id) {
     const data = await fetchMovieRecommendationsAPI(favoriteMovie.id);
     return { data, source: 'favorite', seed: favoriteMovie };

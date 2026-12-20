@@ -13,7 +13,18 @@ import {
   getMovieRecommendations,
   getPopularMovies,
   getTopRatedMovies,
-  getLatestMovie
+  getLatestMovie,
+  searchSeries,
+  getTrendingSeries,
+  getPopularSeries,
+  getTopRatedSeries,
+  getOnTheAirSeries,
+  getSeriesGenreList,
+  getSeriesByGenre,
+  getSeriesDetails,
+  getSeriesCredits,
+  getSeriesRecommendations,
+  getSeriesSeason
 } from './tmdb.js';
 
 dotenv.config();
@@ -165,6 +176,138 @@ async function handleMoviesByGenre(req, res) {
 
 app.get('/api/genres/:genreId/movies', handleMoviesByGenre);
 app.get('/api/movies/genre/:genreId', handleMoviesByGenre);
+
+// ===== 7. Series (Serial TV) Endpoints =====
+// Route statis didaftarkan SEBELUM /api/series/:id
+
+app.get('/api/series/search', async (req, res) => {
+  const query = req.query.q;
+  if (!query) {
+    return res.status(400).json({ error: 'Query parameter "q" is required.' });
+  }
+  try {
+    const data = await searchSeries(query);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/trending', async (req, res) => {
+  try {
+    const data = await getTrendingSeries();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/popular', async (req, res) => {
+  const page = req.query.page || 1;
+  try {
+    const data = await getPopularSeries(page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/top_rated', async (req, res) => {
+  const page = req.query.page || 1;
+  try {
+    const data = await getTopRatedSeries(page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/on_the_air', async (req, res) => {
+  const page = req.query.page || 1;
+  try {
+    const data = await getOnTheAirSeries(page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/genres', async (req, res) => {
+  try {
+    const data = await getSeriesGenreList();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/genre/:genreId', async (req, res) => {
+  const { genreId } = req.params;
+  const page = req.query.page || 1;
+  try {
+    const data = await getSeriesByGenre(genreId, page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/:id/credits', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const data = await getSeriesCredits(id);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/:id/recommendations', async (req, res) => {
+  const { id } = req.params;
+  const page = req.query.page || 1;
+  try {
+    const data = await getSeriesRecommendations(id, page);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/:id/season/:seasonNumber', async (req, res) => {
+  const { id, seasonNumber } = req.params;
+  try {
+    const data = await getSeriesSeason(id, seasonNumber);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/series/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const data = await getSeriesDetails(id);
+    const TMDB_IMG_BASE = 'https://image.tmdb.org/t/p';
+
+    const responseWithImages = {
+      ...data,
+      poster_url: data.poster_path ? `${TMDB_IMG_BASE}/w500${data.poster_path}` : null,
+      backdrop_url: data.backdrop_path ? `${TMDB_IMG_BASE}/original${data.backdrop_path}` : null,
+      posters: (data.images?.posters || []).slice(0, 10).map(img => ({
+        ...img,
+        url: `${TMDB_IMG_BASE}/w500${img.file_path}`
+      })),
+      backdrops: (data.images?.backdrops || []).slice(0, 10).map(img => ({
+        ...img,
+        url: `${TMDB_IMG_BASE}/original${img.file_path}`
+      }))
+    };
+
+    res.json(responseWithImages);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // Serve hasil build frontend (dist) untuk mode production / Docker
 app.use(express.static(distDir));

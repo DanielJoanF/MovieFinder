@@ -15,20 +15,20 @@ const TABS = {
   riwayat: {
     title: 'Riwayat tontonan',
     get: getHistory,
-    remove: (m) => removeFromHistory(m.id),
-    empty: 'Belum ada film yang kamu buka.'
+    remove: (m) => removeFromHistory(m.id, m.media_type),
+    empty: 'Belum ada tayangan yang kamu buka.'
   },
   favorit: {
     title: 'Favorit',
     get: getFavorites,
-    remove: (m) => toggleFavorite(m),
-    empty: 'Belum ada film favorit. Tekan tombol Favorit pada film yang kamu suka.'
+    remove: (m) => toggleFavorite(m, m.media_type),
+    empty: 'Belum ada favorit. Tekan tombol Favorit pada film atau serial yang kamu suka.'
   },
   'watch-later': {
     title: 'Watch later',
     get: getWatchLater,
-    remove: (m) => toggleWatchLater(m),
-    empty: 'Belum ada film di daftar tonton nanti.'
+    remove: (m) => toggleWatchLater(m, m.media_type),
+    empty: 'Belum ada tayangan di daftar tonton nanti.'
   }
 };
 
@@ -64,20 +64,37 @@ function renderLibrary() {
     card.className = 'lib-card';
 
     const a = document.createElement('a');
-    a.href = `./detail.html?id=${encodeURIComponent(m.id)}`;
-    a.innerHTML = `
-      <span class="poster">
-        ${m.poster_path ? `<img src="${TMDB_IMG_BASE}/w342${m.poster_path}" alt="" loading="lazy" />` : ''}
-        ${m.year ? `<span class="year">${m.year}</span>` : ''}
-      </span>
-      <span class="card-title"></span>`;
-    a.querySelector('.card-title').textContent = m.title || '';
+    a.href = m.media_type === 'tv'
+      ? `./detail.html?id=${encodeURIComponent(m.id)}&type=tv`
+      : `./detail.html?id=${encodeURIComponent(m.id)}`;
+
+    const poster = document.createElement('span');
+    poster.className = 'poster';
+    if (m.poster_path) {
+      const img = document.createElement('img');
+      img.src = `${TMDB_IMG_BASE}/w342${m.poster_path}`;
+      img.alt = '';
+      img.loading = 'lazy';
+      poster.append(img);
+    }
+    if (m.year) {
+      const yearEl = document.createElement('span');
+      yearEl.className = 'year';
+      yearEl.textContent = m.year;
+      poster.append(yearEl);
+    }
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'card-title';
+    titleEl.textContent = m.title || '';
+
+    a.append(poster, titleEl);
 
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.className = 'lib-remove';
     rm.textContent = 'Hapus';
-    rm.setAttribute('aria-label', `Hapus ${m.title || 'film'} dari ${t.title}`);
+    rm.setAttribute('aria-label', `Hapus ${m.title || 'tayangan'} dari ${t.title}`);
     rm.addEventListener('click', () => {
       t.remove(m);
       renderLibrary();

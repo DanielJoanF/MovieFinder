@@ -40,7 +40,9 @@ function setupShelf(section, getList, storageKey, empty) {
     for (const movie of list) {
       const card = document.createElement('a');
       card.className = 'card';
-      card.href = `./detail.html?id=${encodeURIComponent(movie.id)}`;
+      card.href = movie.media_type === 'tv'
+        ? `./detail.html?id=${encodeURIComponent(movie.id)}&type=tv`
+        : `./detail.html?id=${encodeURIComponent(movie.id)}`;
 
       const poster = document.createElement('span');
       poster.className = 'poster';

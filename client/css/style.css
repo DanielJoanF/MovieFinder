@@ -1226,6 +1226,12 @@ body.plain > .page {
   text-transform: uppercase;
 }
 
+.meta-status-ended {
+  border-color: rgba(148, 163, 184, 0.55);
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
 .mode-carousel .hero-text {
   height: auto;
   max-width: 58ch;

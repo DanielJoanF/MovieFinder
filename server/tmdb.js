@@ -97,3 +97,93 @@ export async function getLatestMovie() {
   if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
   return res.json();
 }
+
+// ===== TMDB TV / Series API v3 =====
+
+export async function searchSeries(query) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/search/tv?query=${encodeURIComponent(query)}&language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getTrendingSeries() {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/trending/tv/week?language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getPopularSeries(page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/popular?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getTopRatedSeries(page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/top_rated?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getOnTheAirSeries(page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/on_the_air?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesGenreList() {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/genre/tv/list?language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesByGenre(genreId, page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/discover/tv?with_genres=${encodeURIComponent(genreId)}&language=id-ID&sort_by=popularity.desc&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesDetails(id) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/${encodeURIComponent(id)}?language=id-ID&append_to_response=videos,credits,images&include_image_language=en,null`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesCredits(id) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/${encodeURIComponent(id)}/credits?language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesRecommendations(id, page = 1) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/${encodeURIComponent(id)}/recommendations?language=id-ID&page=${encodeURIComponent(page)}`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
+
+export async function getSeriesSeason(id, seasonNumber) {
+  const options = getHeaders();
+  const url = `${TMDB_BASE_URL}/tv/${encodeURIComponent(id)}/season/${encodeURIComponent(seasonNumber)}?language=id-ID`;
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`TMDB error: ${res.statusText}`);
+  return res.json();
+}
