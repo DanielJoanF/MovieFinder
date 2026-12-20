@@ -6,16 +6,16 @@ import { apiRequest } from '../api/movies.js';
 
 const id = new URLSearchParams(location.search).get('id');
 
-// Daftar domain VidSrc sebagai fallback pemutar
-const VIDSRC_HOSTS = [
-  'https://vidsrc.sh/embed',
-  'https://vidsrc.to/embed',
-  'https://vidsrc.cc/embed'
+// Daftar server pemutar film berdasarkan ID TMDB
+const PLAYER_SERVERS = [
+  { label: 'Server 1', getUrl: (tmdbId) => `https://vidsrc.to/embed/movie/${tmdbId}` },
+  { label: 'Server 2', getUrl: (tmdbId) => `https://vidlink.pro/movie/${tmdbId}` },
+  { label: 'Server 3', getUrl: (tmdbId) => `https://vidnest.fun/movie/${tmdbId}` }
 ];
 
-function getVidSrcUrl(tmdbId, hostIndex = 0) {
-  const host = VIDSRC_HOSTS[hostIndex] || VIDSRC_HOSTS[0];
-  return `${host}/movie/${tmdbId}`;
+function getPlayerUrl(tmdbId, serverIndex = 0) {
+  const server = PLAYER_SERVERS[serverIndex] || PLAYER_SERVERS[0];
+  return server.getUrl(tmdbId);
 }
 
 function updateSaveUI(movieId) {
@@ -109,14 +109,14 @@ async function loadDetail() {
     const serverButtonsEl = $('#server-buttons');
     const closeBtn = $('#player-close');
 
-    function renderVidSrcPlayer(tmdbId, hostIndex = 0) {
+    function renderPlayer(tmdbId, serverIndex = 0) {
       const wrapper = document.createElement('div');
       wrapper.className = 'vidsrc-wrapper';
 
       const frame = document.createElement('iframe');
-      frame.src = getVidSrcUrl(tmdbId, hostIndex);
+      frame.src = getPlayerUrl(tmdbId, serverIndex);
       frame.title = `Pemutar: ${movie.title}`;
-      frame.allow = 'autoplay; encrypted-media; fullscreen';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
       frame.setAttribute('frameborder', '0');
 
@@ -124,14 +124,14 @@ async function loadDetail() {
       body.replaceChildren(wrapper);
 
       if (serverButtonsEl) {
-        const buttons = VIDSRC_HOSTS.map((_, idx) => {
+        const buttons = PLAYER_SERVERS.map((server, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn btn-quiet server-btn';
-          btn.textContent = `Server ${idx + 1}`;
-          btn.setAttribute('aria-pressed', String(idx === hostIndex));
+          btn.textContent = server.label;
+          btn.setAttribute('aria-pressed', String(idx === serverIndex));
           btn.onclick = () => {
-            frame.src = getVidSrcUrl(tmdbId, idx);
+            frame.src = getPlayerUrl(tmdbId, idx);
             serverButtonsEl.querySelectorAll('.server-btn').forEach((el, i) => {
               el.setAttribute('aria-pressed', String(i === idx));
             });
@@ -148,7 +148,7 @@ async function loadDetail() {
       playerScreen.hidden = false;
       document.body.classList.add('no-scroll');
       $('#player-title').textContent = movie.title;
-      renderVidSrcPlayer(id, 0);
+      renderPlayer(id, 0);
       closeBtn?.focus();
       addToHistory(movie);
     }
